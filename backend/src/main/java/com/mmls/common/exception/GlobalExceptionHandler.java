@@ -1,7 +1,9 @@
 package com.mmls.common.exception;
 
+import com.mmls.defecttype.service.DefectTypeNotFoundException;
 import com.mmls.lot.service.ProductionLotNotFoundException;
 import com.mmls.product.service.ProductNotFoundException;
+import com.mmls.testtype.service.TestTypeNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -22,6 +24,20 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ProductionLotNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleProductionLotNotFound(ProductionLotNotFoundException exception) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status)
+                .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(TestTypeNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTestTypeNotFound(TestTypeNotFoundException exception) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status)
+                .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(DefectTypeNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleDefectTypeNotFound(DefectTypeNotFoundException exception) {
         HttpStatus status = HttpStatus.NOT_FOUND;
         return ResponseEntity.status(status)
                 .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), exception.getMessage()));
