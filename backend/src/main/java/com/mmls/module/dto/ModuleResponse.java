@@ -20,7 +20,7 @@ public record ModuleResponse(
         @Schema(description = "LOT number", example = "LOT240701001")
         String lotNumber,
 
-        @Schema(description = "Module status", example = "PASS")
+        @Schema(description = "Module status", example = "CREATED")
         ModuleStatus status,
 
         @Schema(description = "Created timestamp")

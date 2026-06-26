@@ -44,7 +44,7 @@ public class Module extends BaseEntity {
     private Module(String serialNumber, ProductionLot productionLot) {
         this.serialNumber = serialNumber;
         this.productionLot = productionLot;
-        this.status = ModuleStatus.PASS;
+        this.status = ModuleStatus.CREATED;
     }
 
     public void update(String serialNumber, ProductionLot productionLot, ModuleStatus status) {
@@ -57,5 +57,13 @@ public class Module extends BaseEntity {
         if (status != null) {
             this.status = status;
         }
+    }
+
+    public void markPass() {
+        this.status = ModuleStatus.PASS;
+    }
+
+    public void markFail() {
+        this.status = ModuleStatus.FAIL;
     }
 }

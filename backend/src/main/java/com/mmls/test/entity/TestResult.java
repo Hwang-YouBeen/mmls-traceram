@@ -16,7 +16,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -52,8 +51,9 @@ public class TestResult extends BaseEntity {
     @Column(name = "standard_value", nullable = false, precision = 12, scale = 3)
     private BigDecimal standardValue;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String unit;
+    private MeasurementUnit unit;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -62,14 +62,13 @@ public class TestResult extends BaseEntity {
     @Column(name = "tested_at", nullable = false)
     private LocalDateTime testedAt;
 
-    @Builder
     private TestResult(
             Module module,
             TestType testType,
             DefectType defectType,
             BigDecimal measuredValue,
             BigDecimal standardValue,
-            String unit,
+            MeasurementUnit unit,
             TestResultStatus result,
             LocalDateTime testedAt
     ) {
@@ -83,14 +82,86 @@ public class TestResult extends BaseEntity {
         this.testedAt = testedAt;
     }
 
-    public void update(
+    public static TestResult createPass(
+            Module module,
+            TestType testType,
+            BigDecimal measuredValue,
+            BigDecimal standardValue,
+            MeasurementUnit unit,
+            LocalDateTime testedAt
+    ) {
+        return new TestResult(
+                module,
+                testType,
+                null,
+                measuredValue,
+                standardValue,
+                unit,
+                TestResultStatus.PASS,
+                testedAt
+        );
+    }
+
+    public static TestResult createFail(
             Module module,
             TestType testType,
             DefectType defectType,
             BigDecimal measuredValue,
             BigDecimal standardValue,
-            String unit,
-            TestResultStatus result,
+            MeasurementUnit unit,
+            LocalDateTime testedAt
+    ) {
+        if (defectType == null) {
+            throw new IllegalArgumentException("FAIL test result must reference a defect type");
+        }
+        return new TestResult(
+                module,
+                testType,
+                defectType,
+                measuredValue,
+                standardValue,
+                unit,
+                TestResultStatus.FAIL,
+                testedAt
+        );
+    }
+
+    public void updatePass(
+            Module module,
+            TestType testType,
+            BigDecimal measuredValue,
+            BigDecimal standardValue,
+            MeasurementUnit unit,
+            LocalDateTime testedAt
+    ) {
+        updateCommon(module, testType, measuredValue, standardValue, unit, testedAt);
+        this.defectType = null;
+        this.result = TestResultStatus.PASS;
+    }
+
+    public void updateFail(
+            Module module,
+            TestType testType,
+            DefectType defectType,
+            BigDecimal measuredValue,
+            BigDecimal standardValue,
+            MeasurementUnit unit,
+            LocalDateTime testedAt
+    ) {
+        if (defectType == null) {
+            throw new IllegalArgumentException("FAIL test result must reference a defect type");
+        }
+        updateCommon(module, testType, measuredValue, standardValue, unit, testedAt);
+        this.defectType = defectType;
+        this.result = TestResultStatus.FAIL;
+    }
+
+    private void updateCommon(
+            Module module,
+            TestType testType,
+            BigDecimal measuredValue,
+            BigDecimal standardValue,
+            MeasurementUnit unit,
             LocalDateTime testedAt
     ) {
         if (module != null) {
@@ -99,7 +170,6 @@ public class TestResult extends BaseEntity {
         if (testType != null) {
             this.testType = testType;
         }
-        this.defectType = defectType;
         if (measuredValue != null) {
             this.measuredValue = measuredValue;
         }
@@ -108,9 +178,6 @@ public class TestResult extends BaseEntity {
         }
         if (unit != null) {
             this.unit = unit;
-        }
-        if (result != null) {
-            this.result = result;
         }
         if (testedAt != null) {
             this.testedAt = testedAt;

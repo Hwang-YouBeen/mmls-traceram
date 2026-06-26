@@ -52,17 +52,29 @@ public class TestResultService {
     public TestResultResponse create(TestResultCreateRequest request) {
         validateDefectRule(request.result(), request.defectTypeId());
 
-        TestResult testResult = TestResult.builder()
-                .module(getModule(request.moduleId()))
-                .testType(getTestType(request.testTypeId()))
-                .defectType(getDefectTypeOrNull(request.defectTypeId()))
-                .measuredValue(request.measuredValue())
-                .standardValue(request.standardValue())
-                .unit(request.unit())
-                .result(request.result())
-                .testedAt(request.testedAt())
-                .build();
+        Module module = getModule(request.moduleId());
+        TestType testType = getTestType(request.testTypeId());
+        DefectType defectType = getDefectTypeOrNull(request.defectTypeId());
+        TestResult testResult = request.result() == TestResultStatus.PASS
+                ? TestResult.createPass(
+                        module,
+                        testType,
+                        request.measuredValue(),
+                        request.standardValue(),
+                        request.unit(),
+                        request.testedAt()
+                )
+                : TestResult.createFail(
+                        module,
+                        testType,
+                        defectType,
+                        request.measuredValue(),
+                        request.standardValue(),
+                        request.unit(),
+                        request.testedAt()
+                );
 
+        updateModuleStatus(module, request.result());
         return TestResultResponse.from(testResultRepository.save(testResult));
     }
 
@@ -78,17 +90,28 @@ public class TestResultService {
         TestType testType = request.testTypeId() == null ? null : getTestType(request.testTypeId());
         DefectType defectType = getDefectTypeOrNull(defectTypeId);
 
-        testResult.update(
-                module,
-                testType,
-                defectType,
-                request.measuredValue(),
-                request.standardValue(),
-                request.unit(),
-                request.result(),
-                request.testedAt()
-        );
+        if (result == TestResultStatus.PASS) {
+            testResult.updatePass(
+                    module,
+                    testType,
+                    request.measuredValue(),
+                    request.standardValue(),
+                    request.unit(),
+                    request.testedAt()
+            );
+        } else {
+            testResult.updateFail(
+                    module,
+                    testType,
+                    defectType,
+                    request.measuredValue(),
+                    request.standardValue(),
+                    request.unit(),
+                    request.testedAt()
+            );
+        }
 
+        updateModuleStatus(testResult.getModule(), result);
         return TestResultResponse.from(testResult);
     }
 
@@ -114,6 +137,14 @@ public class TestResultService {
         }
         if (result == TestResultStatus.FAIL && defectTypeId == null) {
             throw new TestResultValidationException("FAIL test result must reference a defect type");
+        }
+    }
+
+    private void updateModuleStatus(Module module, TestResultStatus result) {
+        if (result == TestResultStatus.PASS) {
+            module.markPass();
+        } else {
+            module.markFail();
         }
     }
 

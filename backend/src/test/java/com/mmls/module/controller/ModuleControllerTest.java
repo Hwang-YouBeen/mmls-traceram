@@ -93,7 +93,7 @@ class ModuleControllerTest {
                 .andExpect(jsonPath("$.serialNumber").value("SN-DDR5-LOT240701-MOD-0001"))
                 .andExpect(jsonPath("$.productionLotId").value(productionLot.getId()))
                 .andExpect(jsonPath("$.lotNumber").value("LOT240701-MOD"))
-                .andExpect(jsonPath("$.status").value("PASS"))
+                .andExpect(jsonPath("$.status").value("CREATED"))
                 .andExpect(jsonPath("$.createdAt").exists())
                 .andReturn()
                 .getResponse()

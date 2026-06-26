@@ -12,6 +12,7 @@ import com.mmls.product.entity.Product;
 import com.mmls.product.repository.ProductRepository;
 import com.mmls.test.dto.TestResultCreateRequest;
 import com.mmls.test.dto.TestResultUpdateRequest;
+import com.mmls.test.entity.MeasurementUnit;
 import com.mmls.test.entity.TestResultStatus;
 import com.mmls.test.repository.TestResultRepository;
 import com.mmls.testtype.entity.TestType;
@@ -118,7 +119,7 @@ class TestResultControllerTest {
                 null,
                 new BigDecimal("1.245"),
                 new BigDecimal("1.200"),
-                "V",
+                MeasurementUnit.VOLT,
                 TestResultStatus.PASS,
                 LocalDateTime.of(2024, 7, 1, 10, 30)
         );
@@ -134,7 +135,7 @@ class TestResultControllerTest {
                 .andExpect(jsonPath("$.testTypeName").value("Thermal"))
                 .andExpect(jsonPath("$.defectTypeId").doesNotExist())
                 .andExpect(jsonPath("$.defectTypeName").doesNotExist())
-                .andExpect(jsonPath("$.unit").value("V"))
+                .andExpect(jsonPath("$.unit").value("VOLT"))
                 .andExpect(jsonPath("$.result").value("PASS"))
                 .andExpect(jsonPath("$.testedAt").value("2024-07-01T10:30:00"))
                 .andExpect(jsonPath("$.createdAt").exists())
@@ -143,6 +144,10 @@ class TestResultControllerTest {
                 .getContentAsString();
 
         Long testResultId = objectMapper.readTree(createdJson).get("id").asLong();
+
+        mockMvc.perform(get("/api/v1/modules/{id}", module.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PASS"));
 
         mockMvc.perform(get("/api/v1/tests"))
                 .andExpect(status().isOk())
@@ -179,6 +184,10 @@ class TestResultControllerTest {
                 .andExpect(jsonPath("$.defectTypeId").value(defectType.getId()))
                 .andExpect(jsonPath("$.defectTypeName").value("Thermal Error"));
 
+        mockMvc.perform(get("/api/v1/modules/{id}", module.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("FAIL"));
+
         mockMvc.perform(patch("/api/v1/tests/{id}", testResultId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new TestResultUpdateRequest(
@@ -195,6 +204,10 @@ class TestResultControllerTest {
                 .andExpect(jsonPath("$.result").value("PASS"))
                 .andExpect(jsonPath("$.defectTypeId").doesNotExist());
 
+        mockMvc.perform(get("/api/v1/modules/{id}", module.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PASS"));
+
         mockMvc.perform(delete("/api/v1/tests/{id}", testResultId))
                 .andExpect(status().isNoContent());
 
@@ -210,7 +223,7 @@ class TestResultControllerTest {
                 null,
                 null,
                 null,
-                "",
+                null,
                 null,
                 null
         );
@@ -231,7 +244,7 @@ class TestResultControllerTest {
                 defectType.getId(),
                 new BigDecimal("1.200"),
                 new BigDecimal("1.200"),
-                "V",
+                MeasurementUnit.VOLT,
                 TestResultStatus.PASS,
                 LocalDateTime.of(2024, 7, 1, 10, 30)
         );
@@ -251,7 +264,7 @@ class TestResultControllerTest {
                 null,
                 new BigDecimal("1.355"),
                 new BigDecimal("1.200"),
-                "V",
+                MeasurementUnit.VOLT,
                 TestResultStatus.FAIL,
                 LocalDateTime.of(2024, 7, 1, 10, 30)
         );
@@ -271,7 +284,7 @@ class TestResultControllerTest {
                 null,
                 new BigDecimal("1.200"),
                 new BigDecimal("1.200"),
-                "V",
+                MeasurementUnit.VOLT,
                 TestResultStatus.PASS,
                 LocalDateTime.of(2024, 7, 1, 10, 30)
         );
@@ -281,6 +294,32 @@ class TestResultControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Module not found: 9999"));
+    }
+
+    @Test
+    void createFailTestResultWithDefectTypeWorksAndUpdatesModuleStatus() throws Exception {
+        TestResultCreateRequest request = new TestResultCreateRequest(
+                module.getId(),
+                testType.getId(),
+                defectType.getId(),
+                new BigDecimal("1.355"),
+                new BigDecimal("1.200"),
+                MeasurementUnit.VOLT,
+                TestResultStatus.FAIL,
+                LocalDateTime.of(2024, 7, 1, 10, 30)
+        );
+
+        mockMvc.perform(post("/api/v1/tests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.result").value("FAIL"))
+                .andExpect(jsonPath("$.defectTypeId").value(defectType.getId()))
+                .andExpect(jsonPath("$.unit").value("VOLT"));
+
+        mockMvc.perform(get("/api/v1/modules/{id}", module.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("FAIL"));
     }
 
     @Test

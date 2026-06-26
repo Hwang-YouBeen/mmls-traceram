@@ -1,6 +1,7 @@
 package com.mmls.test.dto;
 
 import com.mmls.test.entity.TestResult;
+import com.mmls.test.entity.MeasurementUnit;
 import com.mmls.test.entity.TestResultStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -36,8 +37,8 @@ public record TestResultResponse(
         @Schema(description = "Standard value", example = "1.200")
         BigDecimal standardValue,
 
-        @Schema(description = "Measurement unit", example = "V")
-        String unit,
+        @Schema(description = "Measurement unit", example = "VOLT")
+        MeasurementUnit unit,
 
         @Schema(description = "Test result", example = "PASS")
         TestResultStatus result,

@@ -1,10 +1,9 @@
 package com.mmls.test.dto;
 
+import com.mmls.test.entity.MeasurementUnit;
 import com.mmls.test.entity.TestResultStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -30,10 +29,9 @@ public record TestResultCreateRequest(
         @NotNull
         BigDecimal standardValue,
 
-        @Schema(description = "Measurement unit", example = "V")
-        @NotBlank
-        @Size(max = 20)
-        String unit,
+        @Schema(description = "Measurement unit", example = "VOLT")
+        @NotNull
+        MeasurementUnit unit,
 
         @Schema(description = "Test result", example = "PASS")
         @NotNull
