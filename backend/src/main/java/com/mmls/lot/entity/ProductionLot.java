@@ -1,5 +1,6 @@
 package com.mmls.lot.entity;
 
+import com.mmls.common.entity.BaseEntity;
 import com.mmls.product.entity.Product;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,7 +12,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -19,13 +19,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Getter
 @Entity
 @Table(name = "production_lots")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class ProductionLot {
+public class ProductionLot extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,9 +48,6 @@ public class ProductionLot {
     @Column(nullable = false, length = 20)
     private ProductionLotStatus status;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
     @Builder
     private ProductionLot(String lotNumber, Product product, Integer quantity, LocalDate productionDate) {
         this.lotNumber = lotNumber;
@@ -59,11 +55,6 @@ public class ProductionLot {
         this.quantity = quantity;
         this.productionDate = productionDate;
         this.status = ProductionLotStatus.PLANNED;
-    }
-
-    @PrePersist
-    void prePersist() {
-        this.createdAt = LocalDateTime.now();
     }
 
     public void update(

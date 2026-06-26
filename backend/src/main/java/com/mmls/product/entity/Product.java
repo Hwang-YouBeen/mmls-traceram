@@ -1,5 +1,6 @@
 package com.mmls.product.entity;
 
+import com.mmls.common.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -7,20 +8,17 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-
 @Getter
 @Entity
 @Table(name = "products")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Product {
+public class Product extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,9 +44,6 @@ public class Product {
     @Column(nullable = false, length = 20)
     private ProductStatus status;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
     @Builder
     private Product(String productCode, String name, String memoryType, Integer capacityGb, Integer speedMhz) {
         this.productCode = productCode;
@@ -57,11 +52,6 @@ public class Product {
         this.capacityGb = capacityGb;
         this.speedMhz = speedMhz;
         this.status = ProductStatus.ACTIVE;
-    }
-
-    @PrePersist
-    void prePersist() {
-        this.createdAt = LocalDateTime.now();
     }
 
     public void update(String productCode, String name, String memoryType, Integer capacityGb, Integer speedMhz) {
