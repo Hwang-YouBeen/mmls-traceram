@@ -4,6 +4,8 @@ import com.mmls.defecttype.service.DefectTypeNotFoundException;
 import com.mmls.lot.service.ProductionLotNotFoundException;
 import com.mmls.module.service.ModuleNotFoundException;
 import com.mmls.product.service.ProductNotFoundException;
+import com.mmls.test.service.TestResultNotFoundException;
+import com.mmls.test.service.TestResultValidationException;
 import com.mmls.testtype.service.TestTypeNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +50,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleModuleNotFound(ModuleNotFoundException exception) {
         HttpStatus status = HttpStatus.NOT_FOUND;
         return ResponseEntity.status(status)
+                .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(TestResultNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTestResultNotFound(TestResultNotFoundException exception) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status)
+                .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(TestResultValidationException.class)
+    public ResponseEntity<ErrorResponse> handleTestResultValidation(TestResultValidationException exception) {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        return ResponseEntity.badRequest()
                 .body(ErrorResponse.of(status.value(), status.getReasonPhrase(), exception.getMessage()));
     }
 
